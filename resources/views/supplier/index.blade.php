@@ -17,6 +17,7 @@
                     <th>Kontak</th>
                     <th>Tanggal dibuat</th>
                     <th>Tanggal diubah</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -28,6 +29,14 @@
                     <td>{{ $d->kontak }}</td>
                     <td>{{ $d->created_at }}</td>
                     <td>{{ $d->updated_at }}</td>
+                    <td>
+                        <a href="{{ route('supplier.edit', $d->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                        <form action="{{ route('supplier.destroy', $d->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus supplier ini?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                        </form>
+                    </td>
                 </tr>
                 @endforeach
             </tbody>
