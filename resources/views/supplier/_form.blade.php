@@ -1,12 +1,20 @@
-<label>Nama</label>
-<input name="nama"
-  value="{{ old('nama', $s->nama ?? '') }}">
-@error('nama') <small>{{ $message }}</small> @enderror
+<div class="mb-3">
+    <label class="form-label">Nama</label>
+    <input type="text" name="nama" value="{{ old('nama', $s->nama ?? '') }}"
+           class="form-control @error('nama') is-invalid @enderror">
+    @error('nama') <div class="invalid-feedback">{{ $message }}</div> @enderror
+</div>
 
-<label>Lokasi</label>
-<input name="lokasi"
-  value="{{ old('lokasi', $s->lokasi ?? '') }}">
+<div class="mb-3">
+    <label class="form-label">Lokasi</label>
+    <input type="text" name="lokasi" value="{{ old('lokasi', $s->lokasi ?? '') }}"
+           class="form-control @error('lokasi') is-invalid @enderror">
+    @error('lokasi') <div class="invalid-feedback">{{ $message }}</div> @enderror
+</div>
 
-<label>Kontak</label>
-<input name="kontak"
-  value="{{ old('kontak', $s->kontak ?? '') }}">
+<div class="mb-3">
+    <label class="form-label">Kontak</label>
+    <input type="text" name="kontak" value="{{ old('kontak', $s->kontak ?? '') }}"
+           class="form-control @error('kontak') is-invalid @enderror">
+    @error('kontak') <div class="invalid-feedback">{{ $message }}</div> @enderror
+</div>
