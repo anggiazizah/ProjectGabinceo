@@ -34,8 +34,6 @@
                     <th>Nama</th>
                     <th>Lokasi</th>
                     <th>Kontak</th>
-                    <th>Tanggal dibuat</th>
-                    <th>Tanggal diubah</th>
                     <th style="width:160px">Aksi</th>
                 </tr>
             </thead>
@@ -46,8 +44,6 @@
                         <td>{{ $d->nama }}</td>
                         <td>{{ $d->lokasi ?? '-' }}</td>
                         <td>{{ $d->kontak ?? '-' }}</td>
-                        <td>{{ $d->created_at }}</td>
-                        <td>{{ $d->updated_at }}</td>
                         <td>
                             <a href="{{ route('supplier.edit', $d->id) }}" class="btn btn-warning btn-sm">Edit</a>
                             <form action="{{ route('supplier.destroy', $d->id) }}" method="POST" class="d-inline"
@@ -59,9 +55,6 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">Belum ada data supplier.</td>
-                    </tr>
                 @endforelse
             </tbody>
         </table>
