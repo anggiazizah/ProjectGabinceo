@@ -10,11 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 
-class PenjualanController extends Controller
-{
-    /**
-     * Display a listing of the resource.
-     */
+class PenjualanController extends Controller{
     public function index(Request $request)
     {
         $data = Penjualan::with('user')->when($request->q, function ($query, $q){
@@ -28,20 +24,12 @@ class PenjualanController extends Controller
         return view('admin.penjualan.index', compact('data'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
+    public function create(){
         $produk = Produk::where('stok', '>', 0)->orderBy('nama')->get();
         return view('admin.penjualan.create', compact('produk'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
+    public function store(Request $request){
         $validated = $request->validate([
             'tanggal' => 'required|date',
             'lokasi_jual' => 'required|string|max:100',
@@ -111,29 +99,17 @@ class PenjualanController extends Controller
             ->with('success', 'Penjualan berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
+    public function show(string $id){
         $penjualan = Penjualan::with('user', 'details.produk')->findOrFail($id);
         return view('admin.penjualan.show', compact('penjualan'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
+    public function edit(string $id){
         $p = Penjualan::findOrFail($id);
         return view('admin.penjualan.edit', compact('p'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
+    public function update(Request $request, string $id){
         $p = Penjualan::findOrFail($id);
         $validated = $request->validate([
             'tanggal' => 'required|date',
@@ -154,11 +130,7 @@ class PenjualanController extends Controller
         return redirect()->route('penjualan.show', $p->id)->with('success', 'data berhasil diubah');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
+    public function destroy(string $id){
         $p = Penjualan::with('details')->findOrFail($id);
         try {
             DB::transaction(function () use ($p) {
