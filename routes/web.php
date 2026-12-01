@@ -14,5 +14,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         ->except('show')
         ->names('admin.produk');
 
-    Route::resource('supplier', \App\Http\Controllers\SupplierController::class); //aku nambah ini
+    Route::resource('supplier', \App\Http\Controllers\SupplierController::class)
+        ->except('show');
+    Route::resource('penjualan', \App\Http\Controllers\PenjualanController::class);
 });
