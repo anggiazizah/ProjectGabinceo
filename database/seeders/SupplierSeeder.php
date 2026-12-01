@@ -7,11 +7,7 @@ use App\Models\Supplier;
 
 class SupplierSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
-    {
+    public function run(): void{
         $toko = [
             ['nama' => 'Toko Delapan', 'lokasi' => 'Jl.Pucang Anom Timur', 'kontak' => '082146215007'],
             ['nama' => 'Indomaret', 'lokasi' => 'Gubeng tetot tetot', 'kontak' => null],
