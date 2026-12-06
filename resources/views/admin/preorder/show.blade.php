@@ -42,12 +42,12 @@
                         </form>
                     @elseif ($preorder->status === 'disetujui')
                         <form action="{{ route('admin.preorder.diantar', $preorder) }}" method="POST"
-                              onsubmit="return confirm('Tandai pesanan ini sudah diantar?')">
+                              onsubmit="return confirm('Tandai pesanan ini selesai diantar? Pesanan akan dicatat sebagai penjualan.')">
                             @csrf @method('PATCH')
-                            <button class="btn btn-primary">Tandai sudah diantar</button>
+                            <button class="btn btn-primary">Selesai (sudah diantar)</button>
                         </form>
                         @if ($preorder->metode_bayar === 'cod')
-                            <div class="form-text">Pembayaran COD otomatis lunas saat ditandai diantar.</div>
+                            <div class="form-text">Pembayaran COD otomatis lunas saat selesai diantar.</div>
                         @endif
                     @else
                         <p class="text-muted mb-0">Tidak ada tindakan lanjutan untuk pesanan {{ strtolower($preorder->label_status) }}.</p>

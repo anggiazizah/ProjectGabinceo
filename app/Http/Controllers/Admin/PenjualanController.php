@@ -18,7 +18,7 @@ class PenjualanController extends Controller
      */
     public function index(Request $request)
     {
-        $data = Penjualan::with('user')->when($request->q, function ($query, $q){
+        $data = Penjualan::with('user', 'pembeli')->when($request->q, function ($query, $q){
             $query->whereRaw('LOWER(lokasi_jual) LIKE ?', ['%' . mb_strtolower($q) . '%']);
         })
         ->orderByDesc('tanggal')
@@ -117,7 +117,7 @@ class PenjualanController extends Controller
      */
     public function show(string $id)
     {
-        $penjualan = Penjualan::with('user', 'details.produk')->findOrFail($id);
+        $penjualan = Penjualan::with('user', 'pembeli', 'preorder', 'details.produk')->findOrFail($id);
         return view('admin.penjualan.show', compact('penjualan'));
     }
 
@@ -127,6 +127,10 @@ class PenjualanController extends Controller
     public function edit(string $id)
     {
         $p = Penjualan::findOrFail($id);
+        if ($p->preorder_id) {
+            return redirect()->route('penjualan.show', $p->id)
+                ->with('error', 'Penjualan dari pre-order dikelola lewat halaman Pre-Order, jadi tidak bisa diubah di sini.');
+        }
         return view('admin.penjualan.edit', compact('p'));
     }
 
@@ -136,6 +140,10 @@ class PenjualanController extends Controller
     public function update(Request $request, string $id)
     {
         $p = Penjualan::findOrFail($id);
+        if ($p->preorder_id) {
+            return redirect()->route('penjualan.show', $p->id)
+                ->with('error', 'Penjualan dari pre-order dikelola lewat halaman Pre-Order, jadi tidak bisa diubah di sini.');
+        }
         $validated = $request->validate([
             'tanggal' => 'required|date',
             'lokasi_jual' => 'required|string|max:100',
@@ -161,6 +169,9 @@ class PenjualanController extends Controller
     public function destroy(string $id)
     {
         $p = Penjualan::with('details')->findOrFail($id);
+        if ($p->preorder_id) {
+            return back()->with('error', 'Penjualan dari pre-order dikelola lewat halaman Pre-Order, jadi tidak bisa diubah di sini.');
+        }
         try {
             DB::transaction(function () use ($p) {
                 foreach ($p->details as $d) {
