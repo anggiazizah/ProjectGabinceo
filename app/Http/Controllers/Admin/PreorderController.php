@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Penjualan;
 use App\Models\Preorder;
 use App\Models\Produk;
 use Illuminate\Http\Request;
@@ -95,22 +96,50 @@ class PreorderController extends Controller
         return back()->with('status', 'Pre-order ditolak.');
     }
 
+    /**
+     * Selesai diantar: status jadi 'diantar' dan pesanan dicatat sebagai Penjualan.
+     * Stok TIDAK dikurangi lagi di sini karena sudah dikurangi saat pre-order disetujui.
+     */
     public function diantar(Preorder $preorder)
     {
-        if ($preorder->status !== 'disetujui') {
-            return back()->with('error', 'Hanya pre-order yang sudah disetujui yang bisa ditandai diantar.');
+        try {
+            DB::transaction(function () use ($preorder) {
+                $po = Preorder::with('details')->lockForUpdate()->findOrFail($preorder->id);
+
+                if ($po->status !== 'disetujui') {
+                    throw new RuntimeException('Hanya pre-order yang sudah disetujui yang bisa ditandai selesai diantar.');
+                }
+
+                // COD: pembayaran diterima saat barang sampai.
+                $statusBayar = $po->metode_bayar === 'cod' ? 'lunas' : $po->status_bayar;
+
+                $po->update(['status' => 'diantar', 'status_bayar' => $statusBayar]);
+
+                $penjualan = Penjualan::create([
+                    'user_id'      => auth()->id(),            // admin yang menyelesaikan
+                    'pembeli_id'   => $po->user_id,            // pembeli pemesan
+                    'preorder_id'  => $po->id,
+                    'tanggal'      => now()->toDateString(),
+                    'lokasi_jual'  => 'Pre-order (diantar)',
+                    'metode_bayar' => $po->metode_bayar === 'cod' ? 'cash' : $po->metode_bayar,
+                    'status_bayar' => $statusBayar === 'lunas' ? 'lunas' : 'belum_lunas',
+                    'total'        => $po->details->sum('subtotal'),
+                ]);
+
+                foreach ($po->details as $d) {
+                    $penjualan->details()->create([
+                        'produk_id'    => $d->produk_id,
+                        'jumlah'       => $d->qty,
+                        'harga_satuan' => $d->harga,
+                        'subtotal'     => $d->subtotal,
+                    ]);
+                }
+            });
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $data = ['status' => 'diantar'];
-
-        // COD: pembayaran diterima saat barang sampai.
-        if ($preorder->metode_bayar === 'cod') {
-            $data['status_bayar'] = 'lunas';
-        }
-
-        $preorder->update($data);
-
-        return back()->with('status', 'Pre-order ditandai sudah diantar.');
+        return back()->with('status', 'Pre-order selesai diantar dan tercatat di Penjualan.');
     }
 
     public function pembayaran(Request $request, Preorder $preorder)
@@ -124,6 +153,11 @@ class PreorderController extends Controller
         $preorder->update([
             'status_bayar' => $request->aksi === 'lunas' ? 'lunas' : 'ditolak',
         ]);
+
+        // Kalau pesanan ini sudah tercatat sebagai penjualan, samakan status bayarnya.
+        if ($request->aksi === 'lunas') {
+            Penjualan::where('preorder_id', $preorder->id)->update(['status_bayar' => 'lunas']);
+        }
 
         return back()->with('status', $request->aksi === 'lunas'
             ? 'Pembayaran diverifikasi lunas.'

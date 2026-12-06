@@ -16,6 +16,7 @@ Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 // Role 1: Admin / Penjual
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::redirect('/', '/admin/dashboard'); // Menangani akses ke /admin
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('admin.dashboard');
 
     Route::resource('produk', Admin\ProdukController::class)
@@ -37,6 +38,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::patch('preorder/{preorder}/tolak', [Admin\PreorderController::class, 'tolak'])->name('admin.preorder.tolak');
     Route::patch('preorder/{preorder}/diantar', [Admin\PreorderController::class, 'diantar'])->name('admin.preorder.diantar');
     Route::patch('preorder/{preorder}/pembayaran', [Admin\PreorderController::class, 'pembayaran'])->name('admin.preorder.pembayaran');
+
+    Route::resource('pembelian-bahan', Admin\PembelianBahanController::class)
+        ->names('admin.pembelian-bahan');
+    Route::resource('produksi', Admin\ProduksiController::class)
+        ->names('admin.produksi');
+    Route::get('laporan', [Admin\LaporanController::class, 'index'])
+        ->name('admin.laporan.index');
 });
 
 // Role 2: Pembeli

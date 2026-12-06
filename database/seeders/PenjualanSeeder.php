@@ -18,7 +18,7 @@ class PenjualanSeeder extends Seeder
         if(Penjualan::exists()){
             return;
         }
-        $admin = User::where('email', 'admin@esgabin.test')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
 
         $namaProduk = [
             'Cookies & Cream' => 'Es Gabin Cookies and Cream',

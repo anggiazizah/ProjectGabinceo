@@ -17,9 +17,12 @@ class CheckRole
         $role = auth()->user()->userRole?->role?->nama;
 
         if (!in_array($role, $roles)) {
-            abort(403);
+            return match ($role) {
+                'pembeli' => redirect()->route('pembeli.dashboard'),
+                'admin' => redirect()->route('admin.dashboard'),
+                default => redirect()->route('katalog')
+            };
         }
-
         return $next($request);
     }
 }

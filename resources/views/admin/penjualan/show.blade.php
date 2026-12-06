@@ -5,7 +5,9 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Detail Penjualan #{{ $penjualan->id }}</h4>
         <div>
-            <a href="{{ route('penjualan.edit', $penjualan->id) }}" class="btn btn-warning btn-sm">Edit</a>
+            @unless ($penjualan->preorder_id)
+                <a href="{{ route('penjualan.edit', $penjualan->id) }}" class="btn btn-warning btn-sm">Edit</a>
+            @endunless
             <a href="{{ route('penjualan.index') }}" class="btn btn-secondary btn-sm">Kembali</a>
         </div>
     </div>
@@ -20,11 +22,24 @@
                 <dt class="col-sm-4">Lokasi Jual</dt>
                 <dd class="col-sm-8">{{ $penjualan->lokasi_jual }}</dd>
 
-                <dt class="col-sm-4">Dicatat oleh</dt>
-                <dd class="col-sm-8">{{ $penjualan->user->name }}</dd>
+                @if ($penjualan->pembeli)
+                    <dt class="col-sm-4">Pembeli</dt>
+                    <dd class="col-sm-8">{{ $penjualan->pembeli->name }}</dd>
+
+                    @if ($penjualan->preorder)
+                        <dt class="col-sm-4">Sumber</dt>
+                        <dd class="col-sm-8">
+                            Pre-order
+                            <a href="{{ route('admin.preorder.show', $penjualan->preorder_id) }}">{{ $penjualan->preorder->kode }}</a>
+                        </dd>
+                    @endif
+                @else
+                    <dt class="col-sm-4">Dicatat oleh</dt>
+                    <dd class="col-sm-8">{{ $penjualan->user->name }}</dd>
+                @endif
 
                 <dt class="col-sm-4">Metode Pembayaran</dt>
-                <dd class="col-sm-8">{{ $penjualan->metode_bayar === 'qris' ? 'QRIS' : 'Cash' }}</dd>
+                <dd class="col-sm-8">{{ $penjualan->label_metode }}</dd>
 
                 <dt class="col-sm-4">Status</dt>
                 <dd class="col-sm-8">

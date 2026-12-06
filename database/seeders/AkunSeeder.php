@@ -20,13 +20,13 @@ class AkunSeeder extends Seeder
         $pembeli = Role::where('nama', 'pembeli')->first();
 
         $u1 = User::firstOrCreate(
-            ['email' => 'admin@esgabin.test'],
+            ['email' => 'admin@gmail.com'],
             ['name' => 'Admin', 'password' => Hash::make('password123')]
         );
         UserRole::firstOrCreate(['user_id' => $u1->id], ['role_id' => $admin->id]);
 
         $u2 = User::firstOrCreate(
-            ['email' => 'pembeli@esgabin.test'],
+            ['email' => 'pembeli@gmail.com'],
             ['name' => 'Pembeli', 'password' => Hash::make('password123')]
         );
         UserRole::firstOrCreate(['user_id' => $u2->id], ['role_id' => $pembeli->id]);
