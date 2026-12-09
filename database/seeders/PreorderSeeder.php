@@ -13,7 +13,7 @@ class PreorderSeeder extends Seeder
 {
     public function run(): void
     {
-        $pembeli = User::where('email', 'pembeli@esgabin.test')->first();
+        $pembeli = User::where('email', 'pembeli@gmail.com')->first();
         $produk  = Produk::orderBy('id')->take(3)->get();
 
         if (!$pembeli || $produk->count() < 3 || Preorder::exists()) {

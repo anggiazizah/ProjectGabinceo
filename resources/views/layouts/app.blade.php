@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Es Gabin')</title>
+    <title>@yield('title', 'Gabinceo')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -58,25 +58,81 @@
         .gabin.mint b { background: #8fd8c6; }
         .gabin.ube b { background: #b79ae0; }
         .gabin.coklat b { background: #8b5a44; }
+
+        /* ===== Navbar: dropdown, CTA, mobile (melengkapi gaya Sarab) ===== */
+        .navbar-nav .nav-link.dropdown-toggle::after {
+            position: static; transform: none; width: auto; height: auto; background: none; border-radius: 0;
+            content: ""; display: inline-block; margin-left: .4em; vertical-align: .15em;
+            border-top: .3em solid; border-right: .3em solid transparent; border-bottom: 0; border-left: .3em solid transparent;
+        }
+        .navbar-nav .nav-link.dropdown-toggle:hover::after,
+        .navbar-nav .nav-link.dropdown-toggle.active::after,
+        .navbar-nav .nav-link.dropdown-toggle.show::after { width: auto; }
+        .navbar-nav .nav-link.dropdown-toggle.active,
+        .navbar-nav .nav-link.dropdown-toggle.show { color: var(--primary) !important; }
+        .navbar .dropdown-menu { border: 0; border-radius: 12px; box-shadow: var(--shadow); padding: .5rem; margin-top: 0; }
+        .navbar .dropdown-item { border-radius: 8px; font-size: .87rem; font-weight: 500; padding: .5rem .85rem; margin-right: 0; color: #333; }
+        .navbar .dropdown-item i { width: 1.4rem; color: var(--primary); }
+        .navbar .dropdown-item:hover, .navbar .dropdown-item:focus { background: var(--cream2); color: var(--primary); }
+        .navbar .dropdown-item.active, .navbar .dropdown-item:active { background: var(--primary); color: #fff; }
+        .navbar .dropdown-item.active i, .navbar .dropdown-item:active i { color: #fff; }
+        .navbar-nav .nav-link.nav-cta { padding: 10px 20px !important; }
+        @media (max-width: 991.98px) {
+            .navbar-nav .nav-link, .nav-user { padding: 12px 8px !important; }
+            .navbar-nav .nav-link.nav-cta { display: inline-block; margin: 8px 0 12px; }
+            .navbar .dropdown-menu { box-shadow: none; background: var(--cream); }
+        }
+
+        /* Kepala tabel mengikuti palet krem Sarab */
+        .table > thead > tr > th {
+            background: var(--cream2); color: var(--dark); font-size: .78rem;
+            text-transform: uppercase; letter-spacing: .5px; border-bottom: 0;
+        }
+
+        /* ===== Tombol WhatsApp mengambang ===== */
+        .wa-float {
+            position: fixed; right: 22px; bottom: 84px; z-index: 9990;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: #25d366; color: #fff !important; text-decoration: none;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.28);
+            transition: transform .2s;
+        }
+        .wa-float:hover { transform: scale(1.1); color: #fff; }
+        .wa-float::before {
+            content: ""; position: absolute; inset: 0; border-radius: 50%;
+            background: #25d366; z-index: -1; animation: wa-pulse 2s infinite;
+        }
+        .wa-float .wa-label {
+            position: absolute; right: 68px; white-space: nowrap;
+            background: #fff; color: #333; font-size: .8rem; font-weight: 600;
+            padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
+            opacity: 0; transform: translateX(8px); pointer-events: none; transition: .2s;
+        }
+        .wa-float:hover .wa-label { opacity: 1; transform: translateX(0); }
+        @keyframes wa-pulse {
+            0%   { transform: scale(1);   opacity: .55; }
+            70%  { transform: scale(1.6); opacity: 0; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) { .wa-float::before { animation: none; } }
     </style>
     @stack('styles')
 </head>
 <body>
     <div id="app" class="d-flex flex-column min-vh-100">
 
-        {{-- Top bar --}}
+        {{-- Top bar (struktur Sarab: info di kiri, tag + sosial media di kanan) --}}
         <div id="topbar" class="d-none d-md-block">
-            <div class="container d-flex justify-content-between align-items-center">
-                <div>
-                    <span><i class="fa-solid fa-truck-fast"></i>Pre-order diantar ke alamatmu</span>
-                    <span><i class="fa-solid fa-location-dot"></i>Jualan langsung di SD dan CFD</span>
-                </div>
-                <div>
-                    @auth
-                        <span class="me-0"><i class="fa-solid fa-user"></i>{{ auth()->user()->name }}</span>
-                    @else
-                        <span class="me-0"><i class="fa-solid fa-ice-cream"></i>Daftar untuk mulai pre-order</span>
-                    @endauth
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="top-contact d-flex flex-wrap">
+                        <span><i class="fa-solid fa-truck-fast"></i>Pre-order diantar ke alamatmu</span>
+                        <span><i class="fa-solid fa-location-dot"></i>Jualan langsung di SD dan CFD</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="ttag"><i class="fa-solid fa-fire me-1"></i>Pre-order dibuka!</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -87,7 +143,7 @@
                 <a class="navbar-brand blogo" href="{{ route('katalog') }}">
                     <span class="bico"><i class="fa-solid fa-ice-cream"></i></span>
                     <span>
-                        <span class="bname d-block lh-1">Es <span>Gabin</span></span>
+                        <span class="bname d-block lh-1">Gabin<span>ceo</span></span>
                         <span class="bsub">Pre-order &amp; antar</span>
                     </span>
                 </a>
@@ -105,30 +161,57 @@
                             @php $role = auth()->user()->userRole?->role?->nama; @endphp
 
                             @if ($role === 'admin')
-                                @php $menunggu = \App\Models\Preorder::where('status', 'diajukan')->count(); @endphp
+                                @php
+                                    $menunggu       = \App\Models\Preorder::where('status', 'diajukan')->count();
+                                    $masterAktif    = request()->routeIs('admin.produk.*', 'admin.bahan-baku.*', 'supplier.*');
+                                    $transaksiAktif = request()->routeIs('admin.preorder.*', 'penjualan.*', 'admin.pembelian-bahan.*', 'admin.produksi.*');
+                                @endphp
                                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard</a></li>
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}" href="{{ route('admin.produk.index') }}">Produk</a></li>
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.bahan-baku.*') ? 'active' : '' }}" href="{{ route('admin.bahan-baku.index') }}">Bahan Baku</a></li>
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('supplier.*') ? 'active' : '' }}" href="{{ route('supplier.index') }}">Supplier</a></li>
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}" href="{{ route('penjualan.index') }}">Penjualan</a></li>
-                                <li class="nav-item">
-                                    <a class="nav-link {{ request()->routeIs('admin.preorder.*') ? 'active' : '' }}" href="{{ route('admin.preorder.index') }}">
-                                        Pre-Order
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle {{ $masterAktif ? 'active' : '' }}" href="#" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">Master Data</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}" href="{{ route('admin.produk.index') }}"><i class="fa-solid fa-ice-cream"></i>Produk</a></li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('admin.bahan-baku.*') ? 'active' : '' }}" href="{{ route('admin.bahan-baku.index') }}"><i class="fa-solid fa-wheat-awn"></i>Bahan Baku</a></li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}" href="{{ route('supplier.index') }}"><i class="fa-solid fa-truck-field"></i>Supplier</a></li>
+                                    </ul>
+                                </li>
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle {{ $transaksiAktif ? 'active' : '' }}" href="#" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        Transaksi
                                         @if ($menunggu > 0)
                                             <span class="badge rounded-pill bg-danger">{{ $menunggu }}</span>
                                         @endif
                                     </a>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('admin.preorder.*') ? 'active' : '' }}" href="{{ route('admin.preorder.index') }}">
+                                                <i class="fa-solid fa-calendar-check"></i>Pre-Order
+                                                @if ($menunggu > 0)
+                                                    <span class="badge rounded-pill bg-danger ms-1">{{ $menunggu }}</span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('penjualan.*') ? 'active' : '' }}" href="{{ route('penjualan.index') }}"><i class="fa-solid fa-cash-register"></i>Penjualan</a></li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('admin.pembelian-bahan.*') ? 'active' : '' }}" href="{{ route('admin.pembelian-bahan.index') }}"><i class="fa-solid fa-basket-shopping"></i>Pembelian Bahan</a></li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('admin.produksi.*') ? 'active' : '' }}" href="{{ route('admin.produksi.index') }}"><i class="fa-solid fa-industry"></i>Produksi</a></li>
+                                    </ul>
                                 </li>
+
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}" href="{{ route('admin.laporan.index') }}">Laporan</a></li>
                             @elseif ($role === 'pembeli')
                                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('pembeli.dashboard') ? 'active' : '' }}" href="{{ route('pembeli.dashboard') }}">Dashboard</a></li>
-                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('pembeli.preorder.*') ? 'active' : '' }}" href="{{ route('pembeli.preorder.index') }}">Pre-Order Saya</a></li>
+                                <li class="nav-item"><a class="nav-link {{ request()->routeIs('pembeli.preorder.index', 'pembeli.preorder.show') ? 'active' : '' }}" href="{{ route('pembeli.preorder.index') }}">Pre-Order Saya</a></li>
+                                <li class="nav-item"><a class="nav-link nav-cta" href="{{ route('pembeli.preorder.create') }}">Pre-Order</a></li>
                             @endif
 
                             <li class="nav-item dropdown">
                                 <a id="navbarDropdown" class="nav-link nav-user dropdown-toggle" href="#" role="button"
                                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ Auth::user()->name }}
-                                    <span class="badge bg-light text-dark border">{{ $role ?? '-' }}</span>
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                     <a class="dropdown-item" href="{{ route('logout') }}"
@@ -161,7 +244,7 @@
             <div class="container">
                 <div class="row g-4">
                     <div class="col-lg-5">
-                        <div class="fnm">Es <span>Gabin</span></div>
+                        <div class="fnm">Gabin<span>ceo</span></div>
                         <p class="fdesc">Biskuit gabin dengan es krim di tengahnya. Pesan lewat pre-order dan kami antar ke alamatmu, atau beli langsung di tempat jualan kami.</p>
                     </div>
                     <div class="col-6 col-lg-3">
@@ -186,15 +269,44 @@
                             <div class="fciico"><i class="fa-solid fa-location-dot"></i></div>
                             <div class="fciinfo"><strong>Jualan langsung</strong>SD, CFD, dan lokasi lain</div>
                         </div>
+                        <div class="fci">
+                            <div class="fciico"><a href="https://www.instagram.com/gabinceo.id?bqrl=cHYzcXpxY2RnNQ%3D%3D&utm_source=qr" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></div>
+                            <div class="fciinfo"><strong>Instagram</strong>@gabinceo.id</div>
+                        </div>
+                        <div class="fci">
+                            <div class="fciico"><a href="https://wa.link/1dr4jc" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a></div>
+                            <div class="fciinfo"><strong>WhatsApp</strong>+62 812-3456-7890</div>
+                        </div>
                     </div>
                 </div>
                 <div class="fbot d-flex flex-wrap justify-content-between">
-                    <p>&copy; {{ date('Y') }} <span>Es Gabin</span>. Project UAS Pemrograman Web.</p>
+                    <p>&copy; {{ date('Y') }} <span>Gabinceo</span>. Project UAS Pemrograman Web.</p>
                     <p>Tema tampilan: Sarab (ThemeWagon)</p>
                 </div>
             </div>
         </footer>
     </div>
+    {{-- Tombol WhatsApp mengambang (tamu & pembeli saja, tidak untuk admin) --}}
+    @if (! auth()->check() || auth()->user()->userRole?->role?->nama === 'pembeli')
+        <a href="https://wa.link/1dr4jc" class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Chat via WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span class="wa-label">Chat kami di WhatsApp</span>
+        </a>
+    @endif
+    {{-- Tombol kembali ke atas + bayangan navbar saat scroll (versi ringkas dari main.js Sarab) --}}
+    <button id="btt" type="button" aria-label="Kembali ke atas"><i class="fa-solid fa-chevron-up"></i></button>
+    <script>
+        (function () {
+            var nav = document.getElementById('nav'), btt = document.getElementById('btt');
+            function onScroll() {
+                nav.classList.toggle('scrolled', window.scrollY > 60);
+                btt.classList.toggle('show', window.scrollY > 300);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+            btt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

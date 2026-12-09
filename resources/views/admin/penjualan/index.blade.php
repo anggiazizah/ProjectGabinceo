@@ -27,7 +27,7 @@
                     <th style="width:60px">No.</th>
                     <th>Tanggal</th>
                     <th>Lokasi</th>
-                    <th>Dicatat oleh</th>
+                    <th>Pembeli</th>
                     <th>Metode</th>
                     <th>Status</th>
                     <th class="text-end">Total</th>
@@ -40,8 +40,8 @@
                         <td>{{ $data->firstItem() + $loop->index }}</td>
                         <td>{{ $d->tanggal->format('d-m-Y') }}</td>
                         <td>{{ $d->lokasi_jual }}</td>
-                        <td>{{ $d->user->name }}</td>
-                        <td>{{ $d->metode_bayar === 'qris' ? 'QRIS' : 'Cash' }}</td>
+                        <td>{{ $d->pembeli->name ?? 'Umum' }}</td>
+                        <td>{{ $d->label_metode }}</td>
                         <td>
                             @if ($d->status_bayar === 'lunas')
                                 <span class="badge bg-success">Lunas</span>
@@ -52,13 +52,15 @@
                         <td class="text-end">Rp {{ number_format($d->total, 0, ',', '.') }}</td>
                         <td>
                             <a href="{{ route('penjualan.show', $d->id) }}" class="btn btn-info btn-sm">Detail</a>
-                            <a href="{{ route('penjualan.edit', $d->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                            <form action="{{ route('penjualan.destroy', $d->id) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Hapus penjualan ini? Stok produk akan dikembalikan.');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                            </form>
+                            @unless ($d->preorder_id)
+                                <a href="{{ route('penjualan.edit', $d->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form action="{{ route('penjualan.destroy', $d->id) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Hapus penjualan ini? Stok produk akan dikembalikan.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            @endunless
                         </td>
                     </tr>
                 @empty

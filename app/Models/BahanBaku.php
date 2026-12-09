@@ -27,7 +27,7 @@ class BahanBaku extends Model
      */
     public function sudahDipakai(): bool
     {
-        $tabel = ['pembelian_bahan_detail', 'produksi_detail'];
+        $tabel = ['pembelian_bahans', 'produksis'];
 
         foreach ($tabel as $t) {
             if (Schema::hasTable($t)
