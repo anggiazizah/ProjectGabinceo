@@ -54,12 +54,6 @@
                             <a href="{{ route('penjualan.show', $d->id) }}" class="btn btn-info btn-sm">Detail</a>
                             @unless ($d->preorder_id)
                                 <a href="{{ route('penjualan.edit', $d->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form action="{{ route('penjualan.destroy', $d->id) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Hapus penjualan ini? Stok produk akan dikembalikan.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                </form>
                             @endunless
                         </td>
                     </tr>

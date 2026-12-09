@@ -20,62 +20,39 @@ class PenjualanSeeder extends Seeder
         }
         $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
 
-        $namaProduk = [
-            'Cookies & Cream' => 'Es Gabin Cookies and Cream',
-            'Strawberry' => 'Es Gabin Strawberry',
-            'Mango' => 'Es Gabin Mangga',
-            'Chocolatte' => 'Es Gabin Coklat',
-        ];
-
         $nota = [
-            ['tanggal' => '2026-10-16', 'lokasi' => 'SD', 'metode' => 'cash',
-             'items' => [
-                ['Cookies & Cream', 10000, 6],
-            ]],
-            ['tanggal' => '2026-10-20', 'lokasi' => 'SD', 'metode' => 'cash',
-             'items' => [
-                ['Cookies & Cream', 8000, 2],
-                ['Strawberry', 10000, 3],
-                ['Mango', 10000, 2],
-                ['Chocolatte', 10000, 2],
-            ]],
-            ['tanggal' => '2026-10-25', 'lokasi' => 'CFD', 'metode' => 'cash',
-             'items' => [
-                ['Cookies & Cream', 10000, 1],
-                ['Chocolatte', 10000, 3],
-            ]],
-            ['tanggal' => '2026-10-25', 'lokasi' => 'CFD', 'metode' => 'qris',
-             'items' => [
-                ['Cookies & Cream', 10000, 1],
-                ['Strawberry', 10000, 1],
-            ]],
+            ['2026-10-16', 'SD',  'cash', [['Es Gabin Cookies and Cream', 6]]],
+            ['2026-10-20', 'SD',  'cash', [['Es Gabin Cookies and Cream', 2], ['Es Gabin Strawberry', 3], ['Es Gabin Mangga', 2], ['Es Gabin Coklat', 2]]],
+            ['2026-10-25', 'CFD', 'cash', [['Es Gabin Cookies and Cream', 1], ['Es Gabin Coklat', 3]]],
+            ['2026-10-25', 'CFD', 'qris', [['Es Gabin Cookies and Cream', 1], ['Es Gabin Strawberry', 1]]],
         ];
 
-        foreach ($nota as $n) {
-            DB::transaction(function () use ($n, $admin, $namaProduk) {
+        foreach ($nota as [$tanggal, $lokasi, $metode, $items]) {
+            DB::transaction(function () use ($tanggal, $lokasi, $metode, $items, $admin) {
                 $penjualan = Penjualan::create([
-                    'user_id' => $admin->id,
-                    'tanggal' => $n['tanggal'],
-                    'lokasi_jual' => $n['lokasi'],
-                    'metode_bayar' => $n['metode'],
+                    'user_id'      => $admin->id,
+                    'tanggal'      => $tanggal,
+                    'lokasi_jual'  => $lokasi,
+                    'metode_bayar' => $metode,
                     'status_bayar' => 'lunas',
-                    'total' => 0,
+                    'total'        => 0,
                 ]);
 
                 $total = 0;
 
-                foreach ($n['items'] as [$varian, $harga, $jumlah]) {
-                    $produk   = Produk::where('nama', $namaProduk[$varian])->firstOrFail();
-                    $subtotal = $harga * $jumlah;
+                foreach ($items as $item) {
+                    $jumlah = $item[1];
+                    $produk = Produk::where('nama', $item[0])->firstOrFail();
+                    $harga  = $item[2] ?? $produk->harga;
 
                     $penjualan->details()->create([
-                        'produk_id' => $produk->id,
-                        'jumlah' => $jumlah,
+                        'produk_id'    => $produk->id,
+                        'jumlah'       => $jumlah,
                         'harga_satuan' => $harga,
-                        'subtotal' => $subtotal,
+                        'subtotal'     => $harga * $jumlah,
                     ]);
 
-                    $total += $subtotal;
+                    $total += $harga * $jumlah;
                 }
 
                 $penjualan->update(['total' => $total]);

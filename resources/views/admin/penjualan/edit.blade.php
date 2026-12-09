@@ -5,8 +5,7 @@
     <h4 class="mb-3">Edit Penjualan #{{ $p->id }}</h4>
 
     <div class="alert alert-info">
-        Yang bisa diubah hanya data nota, produk dan jumlah tidak bisa diubah agar stok tetap benar.
-        Jika produknya salah, hapus nota ini (stok otomatis kembali) lalu buat nota baru.
+        Yang bisa diubah hanya data nota (tanggal, lokasi, metode, status). Produk dan jumlah tidak bisa diubah agar stok tetap benar.
     </div>
 
     <form method="POST" action="{{ route('penjualan.update', $p->id) }}">

@@ -174,7 +174,7 @@
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}" href="{{ route('admin.produk.index') }}"><i class="fa-solid fa-ice-cream"></i>Produk</a></li>
                                         <li><a class="dropdown-item {{ request()->routeIs('admin.bahan-baku.*') ? 'active' : '' }}" href="{{ route('admin.bahan-baku.index') }}"><i class="fa-solid fa-wheat-awn"></i>Bahan Baku</a></li>
-                                        <li><a class="dropdown-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}" href="{{ route('supplier.index') }}"><i class="fa-solid fa-truck-field"></i>Supplier</a></li>
+                                        <li><a class="dropdown-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}" href="{{ route('supplier.index') }}"><i class="fa-solid fa-truck"></i>Supplier</a></li>
                                     </ul>
                                 </li>
 

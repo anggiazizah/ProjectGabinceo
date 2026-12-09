@@ -25,7 +25,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     Route::resource('supplier', \App\Http\Controllers\Admin\SupplierController::class)
         ->except('show');
-    Route::resource('penjualan', \App\Http\Controllers\Admin\PenjualanController::class);
+    Route::resource('penjualan', \App\Http\Controllers\Admin\PenjualanController::class)
+        ->except('destroy');
 
     Route::resource('bahan-baku', Admin\BahanBakuController::class)
         ->except('show')

@@ -8,7 +8,6 @@ use App\Models\Penjualan;
 use App\Models\Produk;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 
 class PenjualanController extends Controller
@@ -161,27 +160,5 @@ class PenjualanController extends Controller
         ]);
         $p->update($validated);
         return redirect()->route('penjualan.show', $p->id)->with('status', 'data berhasil diubah');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        $p = Penjualan::with('details')->findOrFail($id);
-        if ($p->preorder_id) {
-            return back()->with('error', 'Penjualan dari pre-order dikelola lewat halaman Pre-Order, jadi tidak bisa diubah di sini.');
-        }
-        try {
-            DB::transaction(function () use ($p) {
-                foreach ($p->details as $d) {
-                    Produk::where('id', $d->produk_id)->increment('stok', $d->jumlah);
-                }
-                $p->delete();
-            });
-        } catch (QueryException $e) {
-            return back()->with('error', 'Penjualan tidak bisa dihapus.');
-        }
-        return redirect()->route('penjualan.index')->with('status', 'data berhasil dihapus dan stok dikembalikan');
     }
 }
