@@ -9,4 +9,9 @@ class Produk extends Model
     protected $table    = 'produk';
     protected $fillable = ['nama', 'deskripsi', 'harga', 'stok', 'foto'];
 
+    public function preorderDetail()
+    {
+        return $this->hasMany(PreorderDetail::class);
+    }
+
 }

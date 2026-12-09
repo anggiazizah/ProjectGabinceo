@@ -7,13 +7,6 @@
         <a href="{{ route('admin.produk.create') }}" class="btn btn-primary">+ Tambah Produk</a>
     </div>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     <form method="GET" class="row g-2 mb-3">
         <div class="col-md-4">
             <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama produk...">

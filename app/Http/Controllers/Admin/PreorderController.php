@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Preorder;
+use App\Models\Produk;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+class PreorderController extends Controller
+{
+    public function index(Request $request)
+    {
+        $preorder = Preorder::with('user')
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->bayar, fn ($q, $b) => $q->where('status_bayar', $b))
+            ->when($request->q, function ($query, $q) {
+                $like = '%' . mb_strtolower($q) . '%';
+                $query->where(function ($w) use ($like) {
+                    $w->whereRaw('LOWER(kode) LIKE ?', [$like])
+                        ->orWhereHas('user', fn ($u) => $u->whereRaw('LOWER(name) LIKE ?', [$like]));
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.preorder.index', compact('preorder'));
+    }
+
+    public function show(Preorder $preorder)
+    {
+        $preorder->load('details.produk', 'user', 'diprosesOleh');
+
+        return view('admin.preorder.show', compact('preorder'));
+    }
+
+    /** Setujui: stok produk berkurang. Semua dalam satu transaksi database. */
+    public function setujui(Preorder $preorder)
+    {
+        try {
+            DB::transaction(function () use ($preorder) {
+                $po = Preorder::with('details')->lockForUpdate()->findOrFail($preorder->id);
+
+                if ($po->status !== 'diajukan') {
+                    throw new RuntimeException('Pre-order ini sudah diproses sebelumnya.');
+                }
+
+                foreach ($po->details as $d) {
+                    $produk = Produk::lockForUpdate()->findOrFail($d->produk_id);
+
+                    if ($produk->stok < $d->qty) {
+                        throw new RuntimeException(
+                            "Stok {$produk->nama} tidak cukup (tersisa {$produk->stok}, diminta {$d->qty})."
+                        );
+                    }
+
+                    $produk->decrement('stok', $d->qty);
+                }
+
+                $po->update([
+                    'status'        => 'disetujui',
+                    'diproses_oleh' => auth()->id(),
+                    'diproses_pada' => now(),
+                ]);
+            });
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('status', 'Pre-order disetujui dan stok produk sudah dikurangi.');
+    }
+
+    public function tolak(Request $request, Preorder $preorder)
+    {
+        $request->validate([
+            'catatan_admin' => ['required', 'string', 'max:500'],
+        ], [
+            'catatan_admin.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        if ($preorder->status !== 'diajukan') {
+            return back()->with('error', 'Pre-order ini sudah diproses sebelumnya.');
+        }
+
+        $preorder->update([
+            'status'        => 'ditolak',
+            'catatan_admin' => $request->catatan_admin,
+            'diproses_oleh' => auth()->id(),
+            'diproses_pada' => now(),
+        ]);
+
+        return back()->with('status', 'Pre-order ditolak.');
+    }
+
+    public function diantar(Preorder $preorder)
+    {
+        if ($preorder->status !== 'disetujui') {
+            return back()->with('error', 'Hanya pre-order yang sudah disetujui yang bisa ditandai diantar.');
+        }
+
+        $data = ['status' => 'diantar'];
+
+        // COD: pembayaran diterima saat barang sampai.
+        if ($preorder->metode_bayar === 'cod') {
+            $data['status_bayar'] = 'lunas';
+        }
+
+        $preorder->update($data);
+
+        return back()->with('status', 'Pre-order ditandai sudah diantar.');
+    }
+
+    public function pembayaran(Request $request, Preorder $preorder)
+    {
+        $request->validate(['aksi' => ['required', 'in:lunas,tolak']]);
+
+        if ($preorder->status_bayar !== 'menunggu_verifikasi') {
+            return back()->with('error', 'Tidak ada bukti pembayaran yang menunggu verifikasi.');
+        }
+
+        $preorder->update([
+            'status_bayar' => $request->aksi === 'lunas' ? 'lunas' : 'ditolak',
+        ]);
+
+        return back()->with('status', $request->aksi === 'lunas'
+            ? 'Pembayaran diverifikasi lunas.'
+            : 'Bukti pembayaran ditolak, pembeli diminta mengunggah ulang.');
+    }
+}

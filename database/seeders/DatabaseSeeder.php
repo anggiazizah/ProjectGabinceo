@@ -19,6 +19,10 @@ class DatabaseSeeder extends Seeder
         RoleSeeder::class,
         AkunSeeder::class,
         ProdukSeeder::class,
+        SupplierSeeder::class,
+        BahanBakuSeeder::class,
+        PreorderSeeder::class,
+        PenjualanSeeder::class,
     ]);
     }
 }
