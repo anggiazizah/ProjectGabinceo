@@ -44,7 +44,7 @@
    | T2 Penjualan | - | - | CRU |
    | T3 Pembelian Bahan | - | - | CRD |
    | T4 Produksi | - | - | CRD |
-   | T5 Login dan Registrasi | CU (update: mengganti password saat customer dan admin belum login, masih guest) | - | - |
+   | T5 Login dan Registrasi | CU (update: mengganti password saat pembeli dan admin belum login, masih guest) | - | - |
    | Laporan Rekap | - | - | R |
 
 5. Daftar data Master dan Transaksi
