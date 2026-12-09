@@ -17,7 +17,7 @@
    Admin melihat Laporan dan dapat mengekspornya ke PDF atau Excel.
 
    c. Teknologi
-   Laravel 1zz3, PHP 8.3, PostgreSQL
+   Laravel 13, PHP 8.3, PostgreSQL
    Blade, Bootstrap (laravel/ui), Vite
    DomPDF dan Maatwebsite Excel untuk ekspor laporan
    Docker (Nginx, PHP-FPM, PostgreSQL 16), opsional
@@ -26,7 +26,7 @@
    | Nama | NIM | Peran | Master | Transaksi |
    | :-------------------- | :-------- | :----------------------------------------------------------------------------------------- | :------------ | ------------------------------- |
    | Anggi Nur Azizah | 434251052 | Pengelolaan repository dan branch, autentikasi, RBAC (tabel role, middleware), seeder akun | M1 Produk | T5 Login dan Registrasi |
-   | Shafilla Anaya Nur W. | 434251036 | Layout Blade, halaman Guest, dashboard setiap role | M2 Bahan Baku | T1 Pre-Order |
+   | Shafilla Anaya Nur W. | 434251039 | Layout Blade, halaman Guest, dashboard setiap role | M2 Bahan Baku | T1 Pre-Order |
    | Yosi Syafitri Pramono | 434251070 | Pengujian otomatis, README dan ERD, Docker (opsional) | M3 Supplier | T2 Penjualan |
    | Jullet Sophia Thenu | 434251045 | Laporan dengan Query Builder, review pull request | - | T3 Pembelian Bahan, T4 Produksi |
 
@@ -44,7 +44,7 @@
    | T2 Penjualan | - | - | CRU |
    | T3 Pembelian Bahan | - | - | CRD |
    | T4 Produksi | - | - | CRD |
-   | T5 Login dan Registrasi | C | - | - |
+   | T5 Login dan Registrasi | CU (update: mengganti password saat customer dan admin belum login, masih guest) | - | - |
    | Laporan Rekap | - | - | R |
 
 5. Daftar data Master dan Transaksi
