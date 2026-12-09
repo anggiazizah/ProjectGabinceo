@@ -41,7 +41,7 @@
    | M2 Bahan Baku | - | - | CRUD |
    | M3 Supplier | - | - | CRUD |
    | T1 Pre-Order | - | CRU (miliknya, update menggunggah bukti bayar) | RU |
-   | T2 Penjualan | - | - | CRUD |
+   | T2 Penjualan | - | - | CRU |
    | T3 Pembelian Bahan | - | - | CRD |
    | T4 Produksi | - | - | CRD |
    | T5 Login dan Registrasi | C | - | - |
