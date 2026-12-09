@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Auth\ResetsPasswords;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ResetPasswordController extends Controller
 {
@@ -26,4 +29,20 @@ class ResetPasswordController extends Controller
      * @var string
      */
     protected $redirectTo = '/home';
+
+    protected function resetPassword($user, $password)
+{
+    /** @var \App\Models\User $user */
+    $this->setUserPassword($user, $password);
+    $user->setRememberToken(Str::random(60));
+    $user->save();
+    event(new PasswordReset($user));
+    // sengaja tanpa $this->guard()->login($user)
+}
+
+protected function sendResetResponse(Request $request, $response)
+{
+    return redirect()->route('login')
+        ->with('status', 'Kata sandi berhasil diubah, silakan login.');
+}
 }

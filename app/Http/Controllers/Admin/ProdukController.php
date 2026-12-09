@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProdukRequest;
 use App\Models\Produk;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -64,17 +63,19 @@ class ProdukController extends Controller
             ->with('status', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy(Produk $produk)
+        public function destroy(Produk $produk)
     {
-        try {
-            $produk->delete();
-        } catch (QueryException $e) {
-            return back()->with('error', 'Produk tidak bisa dihapus karena sudah dipakai transaksi.');
-        }
+        if ($produk->preorderDetail()->exists()
+            || $produk->detailPenjualan()->exists()
+            || $produk->produksi()->exists()) {
+            return back()->with('error', 'Produk tidak bisa dihapus karena sudah dipakai di pre-order, penjualan, atau produksi.');
+    }
+
+        $produk->delete();
 
         if ($produk->foto) {
             Storage::disk('public')->delete($produk->foto);
-        }
+    }
 
         return redirect()->route('admin.produk.index')
             ->with('status', 'Produk berhasil dihapus.');
