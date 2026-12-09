@@ -1,14 +1,14 @@
-1. Nama dan Deskripsi Aplikasi
+1. Nama dan Deskripsi Aplikasi<br>
    Gabinceo merupakan nama brand untuk usaha es gabin (es krim yang diletakkan di tengah biskuit). Aplikasi ini digunakan untuk mengelola penjualan dari awal sampai akhir, mulai dari stok bahan baku, produksi, pre-order pelanggan, penjualan langsung, sampai rekap laporan.
 
-   a. Peran pengguna
+   a. Peran pengguna<br>
    | Peran | Kegiatan utama |
    | :----------------------- | :------------------------------------------------------------------------------------------------------------- |
    | Guest | Melihat katalog produk, mendaftar, dan login |
    | Pembeli (Role 2) | Membuat pre-order, mengunggah bukti bayar, dan melihat riwayat pre-order miliknya |
    | Admin / Penjual (Role 1) | Mengelola data master, memproses pre-order, mencatat penjualan, pembelian bahan, produksi, dan melihat laporan |
 
-   b. Alur singkat
+   b. Alur singkat<br>
    Admin membeli bahan baku dari supplier (Pembelian Bahan), stok bahan bertambah.
    Admin membuat es gabin (Produksi): stok bahan berkurang, stok produk bertambah.
    Pembeli memesan lewat Pre-Order. Admin menyetujui (stok produk berkurang) dan memverifikasi pembayaran.
@@ -16,13 +16,13 @@
    Penjualan langsung di tempat (misalnya SD dan CFD) dicatat Admin langsung lewat menu Penjualan.
    Admin melihat Laporan dan dapat mengekspornya ke PDF atau Excel.
 
-   c. Teknologi
+   c. Teknologi<br>
    Laravel 13, PHP 8.3, PostgreSQL
    Blade, Bootstrap (laravel/ui), Vite
    DomPDF dan Maatwebsite Excel untuk ekspor laporan
    Docker (Nginx, PHP-FPM, PostgreSQL 16), opsional
 
-2. Daftar Anggota dan Pembagian Peran
+2. Daftar Anggota dan Pembagian Peran<br>
    | Nama | NIM | Peran | Master | Transaksi |
    | :-------------------- | :-------- | :----------------------------------------------------------------------------------------- | :------------ | ------------------------------- |
    | Anggi Nur Azizah | 434251052 | Pengelolaan repository dan branch, autentikasi, RBAC (tabel role, middleware), seeder akun | M1 Produk | T5 Login dan Registrasi |
@@ -30,10 +30,10 @@
    | Yosi Syafitri Pramono | 434251070 | Pengujian otomatis, README dan ERD, Docker (opsional) | M3 Supplier | T2 Penjualan |
    | Jullet Sophia Thenu | 434251045 | Laporan dengan Query Builder, review pull request | - | T3 Pembelian Bahan, T4 Produksi |
 
-3. ERD
+3. ERD<br>
    ![ERD ProjectGabinceo](docs/gabinceo_erd.png)
 
-4. Matriks Hak Akses
+4. Matriks Hak Akses<br>
    | Fitur | Guest | Role 2 (Pembeli) | Role 1 (Admin) |
    | :---------------------- | :---------------- | :--------------------------- | :------------- |
    | Dashboard | - | R | R |
@@ -47,7 +47,7 @@
    | T5 Login dan Registrasi | CU (update: mengganti password saat pembeli dan admin belum login, masih guest) | - | - |
    | Laporan Rekap | - | - | R |
 
-5. Daftar data Master dan Transaksi
+5. Daftar data Master dan Transaksi<br>
    | Nama | Keterangan | Penanggung jawab |
    | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :--------------- |
    | M1 Produk | Varian es gabin: nama, harga, stok, foto | Anggi |
@@ -59,7 +59,7 @@
    | T4 Produksi | Pembuatan produk dari bahan baku, mengurangi stok bahan dan menambah stok produk | Jullet |
    | T5 Login dan Registrasi | Pendaftaran akun Pembeli dan pencatatan riwayat login | Anggi |
 
-6. Cara Instalasi dan Menjalankan
+6. Cara Instalasi dan Menjalankan<br>
    a. Manual
    Syarat: PHP 8.3 atau lebih baru (ekstensi pdo_pgsql, gd, zip), Composer 2, Node.js 22, dan PostgreSQL.
    1. Clone repository dan masuk ke foldernya
@@ -140,7 +140,7 @@
    - Registrasi memvalidasi domain email sehingga memerlukan koneksi internet.
    - Folder vendor, node_modules, dan public/build tidak ikut di Git. Langkah composer install dan npm run build yang membuatnya.
 
-7. Daftar Akun Seeder
+7. Daftar Akun Seeder<br>
    Daftar akun seeder dapat dilihat di database/seeders/AkunSeeder.php yang terdiri dari 1 akun untuk masing-masing role, yaitu
    | Role | Email | Password |
    | :------ | :---------------- | :---------- |
