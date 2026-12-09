@@ -60,7 +60,7 @@
    | T5 Login dan Registrasi | Pendaftaran akun Pembeli dan pencatatan riwayat login | Anggi |
 
 6. Cara Instalasi dan Menjalankan<br>
-   a. Manual
+   a. Manual<br>
    Syarat: PHP 8.3 atau lebih baru (ekstensi pdo_pgsql, gd, zip), Composer 2, Node.js 22, dan PostgreSQL.
    1. Clone repository dan masuk ke foldernya
       perintah:
@@ -91,7 +91,7 @@
       perintah:
       `php artisan serve`
 
-   b. Docker
+   b. Docker<br>
    Syarat: Docker Desktop (Windows: WSL 2 aktif) atau Docker Engine dengan plugin Compose. Port 8080 dan 5433 tidak sedang dipakai.
    Di Windows, jalankan dari filesystem WSL (misalnya ~/ProjectGabinceo). Menjalankan dari drive Windows membuat akses berkas lambat dan dapat menghasilkan error 504 Gateway Time-out.
    1. Salin konfigurasi untuk Docker
