@@ -32,7 +32,8 @@
 
 3. ERD<br>
    ![ERD ProjectGabinceo](docs/gabinceo_erd.png)
-   | Kelompok | Tabel | Fungsi |
+   
+| Kelompok | Tabel | Fungsi |
 | --- | --- | --- |
 | Akses | `users`, `roles`, `user_roles`, `riwayat_login` | Siapa yang bisa masuk dan apa perannya (admin atau pembeli) |
 | Data master | `produk`, `suppliers`, `bahan_baku` | Data pokok yang jarang berubah dan dipakai oleh transaksi |
