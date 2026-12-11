@@ -32,8 +32,68 @@
 
 3. ERD<br>
    ![ERD ProjectGabinceo](docs/gabinceo_erd.png)
+   | Kelompok | Tabel | Fungsi |
+| --- | --- | --- |
+| Akses | `users`, `roles`, `user_roles`, `riwayat_login` | Siapa yang bisa masuk dan apa perannya (admin atau pembeli) |
+| Data master | `produk`, `suppliers`, `bahan_baku` | Data pokok yang jarang berubah dan dipakai oleh transaksi |
+| Transaksi | `preorder`, `preorder_detail`, `penjualans`, `penjualan_details`, `pembelian_bahans`, `produksis` | Kejadian bisnis sehari-hari yang mengubah stok dan membentuk laporan |
 
-4. Matriks Hak Akses<br>
+a. Kelompok akses
+
+Kelompok ini mengatur siapa yang boleh masuk dan perannya. Satu user hanya punya satu role, jadi admin dan pembeli sama-sama disimpan di tabel `users`.
+
+| Tabel | Kolom penting | Keterangan |
+| --- | --- | --- |
+| `users` | `id`, `name`, `email` (unique), `password` | Akun semua orang yang login. Password disimpan dalam bentuk hash |
+| `roles` | `id`, `nama` (unique) | Daftar peran: `admin` dan `pembeli` |
+| `user_roles` | `user_id` (unique), `role_id` | Penghubung user dengan role-nya |
+| `riwayat_login` | `user_id`, `waktu_login`, `ip_address`, `role` | Catatan setiap kali user berhasil login |
+
+Relasinya:
+
+- `users` ke `user_roles` adalah **satu ke satu**, karena kolom `user_id` bersifat unique. Satu akun tidak bisa punya dua role.
+- `roles` ke `user_roles` adalah **satu ke banyak**: satu role (misalnya `pembeli`) dipakai banyak user.
+- `users` ke `riwayat_login` adalah **satu ke banyak**: satu user punya banyak catatan login.
+
+`user_roles` dipisah dari `users` supaya peran bisa ditambah atau diubah tanpa mengubah struktur tabel `users`. Kolom `role` di `riwayat_login` menyimpan salinan nama role saat login, sehingga catatan lama tidak berubah kalau role user diganti kemudian.
+
+b. Kelompok data master
+
+Data master adalah data pokok usaha yang dipakai berulang oleh transaksi.
+
+| Tabel | Kolom penting | Keterangan |
+| --- | --- | --- |
+| `produk` | `nama`, `deskripsi`, `harga`, `stok`, `foto` | Es gabin yang dijual. `stok` berkurang saat terjual dan bertambah saat produksi |
+| `suppliers` | `nama` (unique), `lokasi`, `kontak` | Toko atau penjual tempat membeli bahan |
+| `bahan_baku` | `nama` (unique), `satuan`, `stok`, `stok_minimum`, `supplier_id` | Bahan pembuat es gabin. Kalau `stok` sudah di bawah atau sama dengan `stok_minimum`, bahan ditandai menipis |
+
+Relasinya:
+
+- `suppliers` ke `bahan_baku` adalah **satu ke banyak**: satu supplier menyediakan banyak bahan. Kolom `supplier_id` boleh kosong (nullable).
+- `produk` tidak punya foreign key sendiri. Ia hanya dirujuk oleh tabel-tabel transaksi.
+
+c. Kelompok transaksi
+
+Enam tabel ini mencatat kejadian bisnis. Pre-order dan penjualan memakai pola **header-detail** (satu nota punya banyak baris barang), sedangkan pembelian bahan dan produksi memakai satu tabel saja.
+
+**Pre-order** (pesanan pembeli, perlu disetujui admin)
+
+- `preorder` (header): `kode`, `user_id` (pembeli), tanggal, alamat dan jam antar, `status`, `metode_bayar`, `bukti_bayar`, `status_bayar`, `total`, `diproses_oleh` (admin yang memproses).
+- `preorder_detail` (isi pesanan): `preorder_id`, `produk_id`, `qty`, `harga`, `subtotal`.
+- Satu pre-order punya banyak detail. Satu produk bisa muncul di banyak detail.
+
+**Penjualan** (transaksi yang sudah terjadi)
+
+- `penjualans` (header): `user_id` (admin pencatat), `pembeli_id` (boleh kosong), `preorder_id` (boleh kosong, unique), `tanggal`, `lokasi_jual`, `metode_bayar`, `status_bayar`, `total`.
+- `penjualan_details`: `penjualan_id`, `produk_id`, `jumlah`, `harga_satuan`, `subtotal`.
+- Penjualan langsung di SD atau CFD dibuat admin dan `preorder_id`-nya kosong. Penjualan dari pre-order dibuat saat pesanan diantar, dan `preorder_id` mengaitkannya ke pesanan asal. Karena unique, satu pre-order hanya bisa menjadi satu penjualan.
+
+**Pembelian bahan dan produksi** (mengubah stok bahan dan produk)
+
+- `pembelian_bahans`: `supplier_id`, `bahan_baku_id`, `jumlah`, `harga_satuan`, `total_harga`, `tanggal_pembelian`. Satu baris sudah mewakili satu bahan yang dibeli, jadi tidak perlu tabel detail.
+- `produksis`: `produk_id`, `bahan_baku_id`, `jumlah_bahan_digunakan`, `jumlah_hasil_produk`, `tanggal_produksi`. Menghubungkan bahan yang dipakai dengan produk yang dihasilkan.
+
+5. Matriks Hak Akses<br>
    | Fitur | Guest | Role 2 (Pembeli) | Role 1 (Admin) |
    | :---------------------- | :---------------- | :--------------------------- | :------------- |
    | Dashboard | - | R | R |
@@ -47,7 +107,7 @@
    | T5 Login dan Registrasi | CU (update: mengganti password saat pembeli dan admin belum login, masih guest) | - | - |
    | Laporan Rekap | - | - | R |
 
-5. Daftar data Master dan Transaksi<br>
+6. Daftar data Master dan Transaksi<br>
    | Nama | Keterangan | Penanggung jawab |
    | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :--------------- |
    | M1 Produk | Varian es gabin: nama, harga, stok, foto | Anggi |
@@ -59,7 +119,7 @@
    | T4 Produksi | Pembuatan produk dari bahan baku, mengurangi stok bahan dan menambah stok produk | Jullet |
    | T5 Login dan Registrasi | Pendaftaran akun Pembeli dan pencatatan riwayat login | Anggi |
 
-6. Cara Instalasi dan Menjalankan<br>
+7. Cara Instalasi dan Menjalankan<br>
    a. Manual<br>
    Syarat: PHP 8.3 atau lebih baru (ekstensi pdo_pgsql, gd, zip), Composer 2, Node.js 22, dan PostgreSQL.
    1. Clone repository dan masuk ke foldernya
@@ -140,7 +200,7 @@
    - Registrasi memvalidasi domain email sehingga memerlukan koneksi internet.
    - Folder vendor, node_modules, dan public/build tidak ikut di Git. Langkah composer install dan npm run build yang membuatnya.
 
-7. Daftar Akun Seeder<br>
+8. Daftar Akun Seeder<br>
    Daftar akun seeder dapat dilihat di database/seeders/AkunSeeder.php yang terdiri dari 1 akun untuk masing-masing role, yaitu
    | Role | Email | Password |
    | :------ | :---------------- | :---------- |
