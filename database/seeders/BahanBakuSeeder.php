@@ -17,7 +17,7 @@ class BahanBakuSeeder extends Seeder
             ['Selai strawberry', 'botol', 4,  2,   null,                                          'Toko Delapan'],
             ['Bubuk matcha',    'gram',  500, 200, null,                                          'Nutrifarm'],
             ['Bubuk coklat',    'gram',  800, 300, null,                                          'Indomaret'],
-            ['Bubuk ube',       'gram',  150, 200, 'Sengaja di bawah minimum untuk demo peringatan', 'Alfamart'],
+            ['Bubuk ube',       'gram',  150, 200, null,                                          'Alfamart'],
             ['Keju parut',      'gram',  600, 250, null,                                          'Toko Delapan'],
             ['Gula pasir',      'kg',    5,   2,   null,                                          'Indomaret'],
             ['Plastik kemasan', 'pcs',   300, 100, null,                                          'Toko Delapan'],
