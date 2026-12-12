@@ -30,8 +30,7 @@
    | Yosi Syafitri Pramono | 434251070 | Pengujian otomatis, README dan ERD, Docker (opsional) | M3 Supplier | T2 Penjualan |
    | Jullet Sophia Thenu | 434251045 | Laporan dengan Query Builder, review pull request | - | T3 Pembelian Bahan, T4 Produksi |
 
-3. Laporan<br>
-(docs/LaporanPPLW_Kelompok3.pdf)
+3. Laporan: [LaporanPPLW_Kelompok3.pdf](docs/LaporanPPLW_Kelompok3.pdf)
 
 4. ERD<br>
    ![ERD ProjectGabinceo](docs/gabinceo_erd.png)
